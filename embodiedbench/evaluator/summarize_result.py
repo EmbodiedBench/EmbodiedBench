@@ -7,10 +7,12 @@ def average_json_values(json_dir, target_file='*.json', output_file='summary_all
     values_sum = {}
     counts = {}
 
+    output_path = os.path.abspath(os.path.join(json_dir, output_file))
     json_files = glob.glob(os.path.join(json_dir, target_file)) + glob.glob(os.path.join(json_dir, '*', target_file)) + glob.glob(os.path.join(json_dir, '*', '*', target_file))
+    json_files = [path for path in json_files if os.path.abspath(path) != output_path]
     print(json_files, len(json_files))
     for json_file in json_files:
-        print(json_file.split('running/')[1])
+        print(os.path.relpath(json_file, json_dir))
         with open(json_file, 'r') as f:
             data = json.load(f)
             print(data[selected_key] if selected_key!= None else data)
@@ -31,8 +33,8 @@ def average_json_values(json_dir, target_file='*.json', output_file='summary_all
     averages = {key: values_sum[key] / counts[key] for key in values_sum}
     print('final results: ' )
     print(averages)
-    with open(os.path.join(json_dir, output_file), 'w') as f:
-        json.dump(averages, f, indent=4)
+    with open(output_path, 'w') as output:
+        json.dump(averages, output, indent=4)
 
 
 
